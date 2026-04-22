@@ -1,0 +1,225 @@
+@import "tailwindcss";
+
+/* ─── Google Fonts ─────────────────────────────────────────── */
+/* Loaded in index.html for speed */
+
+/* ─── CSS Custom Properties ─────────────────────────────────── */
+:root {
+  /* Palette */
+  --color-amber-50:  #fffbeb;
+  --color-amber-100: #fef3c7;
+  --color-amber-300: #fcd34d;
+  --color-amber-400: #fbbf24;
+  --color-amber-500: #f59e0b;
+  --color-amber-600: #d97706;
+  --color-amber-700: #b45309;
+  --color-amber-800: #92400e;
+  --color-amber-900: #78350f;
+
+  --color-orange-500: #f97316;
+  --color-orange-600: #ea580c;
+
+  --color-green-400: #4ade80;
+  --color-green-500: #22c55e;
+  --color-green-600: #16a34a;
+
+  --color-gold-400:  #eab308;
+  --color-gold-500:  #ca8a04;
+
+  /* Semantic tokens */
+  --wheel-bg:        #b45309;
+  --slot-bg:         #f97316;
+  --slot-border:     #fbbf24;
+  --slot-glow:       #4ade80;
+  --spoke-color:     #92400e;
+  --chip-gold:       #eab308;
+  --chip-gold-dark:  #92400e;
+  --hud-bg:          #78350f;
+  --tab-bg:          #b45309;
+  --screen-bg-start: #fbbf24;
+  --screen-bg-end:   #92400e;
+
+  /* Typography */
+  --font-arabic: 'Cairo', 'Segoe UI', sans-serif;
+  --font-arcade:  'Orbitron', monospace;
+  --font-display: 'Orbitron', sans-serif;
+
+  /* Easing (joy-delight skill) */
+  --ease-joy-bounce:   cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-joy-pop:      cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  --ease-joy-elastic:  cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  --ease-wheel-decel:  cubic-bezier(0.05, 0.9, 0.1, 1);
+
+  /* Z-index scale */
+  --z-wheel:       10;
+  --z-pointer:     20;
+  --z-hud:         30;
+  --z-overlay:     40;
+  --z-celebration: 50;
+  --z-toast:       60;
+}
+
+/* ─── Global Reset ──────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body, #root {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--font-arabic);
+  direction: rtl;
+  background-color: #eece91;
+  background-image: radial-gradient(rgba(200, 150, 80, 0.2) 1.5px, transparent 1.5px);
+  background-size: 10px 10px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  font-feature-settings: 'kern' 1, 'liga' 1;
+  text-rendering: optimizeLegibility;
+}
+
+/* ─── Wood Grain Background ──────────────────────────────────── */
+.wood-bg {
+  background-color: #b45309;
+  background-image:
+    repeating-linear-gradient(
+      87deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.04) 2px,
+      rgba(0,0,0,0.04) 4px
+    ),
+    repeating-linear-gradient(
+      93deg,
+      transparent,
+      transparent 8px,
+      rgba(255,255,255,0.03) 8px,
+      rgba(255,255,255,0.03) 10px
+    );
+}
+
+/* ─── Reduced Motion ───────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ─── Safe Area Insets ─────────────────────────────────────── */
+.safe-top    { padding-top:    env(safe-area-inset-top, 0px); }
+.safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
+
+/* ─── Arcade Numerics ──────────────────────────────────────── */
+.font-arcade {
+  font-family: var(--font-arcade);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.05em;
+  font-weight: 700;
+}
+
+/* ─── Futuristic Glow Text ─────────────────────────────────── */
+.text-glow-gold {
+  text-shadow:
+    0 0 8px rgba(251,191,36,0.8),
+    0 0 20px rgba(251,191,36,0.4),
+    0 2px 4px rgba(0,0,0,0.8);
+}
+
+.text-glow-green {
+  text-shadow:
+    0 0 8px rgba(74,222,128,0.9),
+    0 0 20px rgba(74,222,128,0.5),
+    0 2px 4px rgba(0,0,0,0.8);
+}
+
+.text-glow-cyan {
+  text-shadow:
+    0 0 8px rgba(56,189,248,0.9),
+    0 0 20px rgba(56,189,248,0.5),
+    0 2px 4px rgba(0,0,0,0.8);
+}
+
+/* ─── Slot Glow (winning slot) ─────────────────────────────── */
+@keyframes slot-glow-pulse {
+  0%, 100% { box-shadow: 0 0 12px 4px var(--slot-glow), inset 0 0 8px rgba(74,222,128,0.3); }
+  50%       { box-shadow: 0 0 24px 8px var(--slot-glow), inset 0 0 16px rgba(74,222,128,0.5); }
+}
+.slot-winning {
+  animation: slot-glow-pulse 0.8s ease-in-out infinite;
+  border-color: var(--slot-glow) !important;
+}
+
+/* ─── Star Float ───────────────────────────────────────────── */
+@keyframes star-float {
+  0%, 100% { transform: translateY(0px); }
+  50%       { transform: translateY(-4px); }
+}
+.star-float {
+  animation: star-float 2s ease-in-out infinite;
+}
+
+/* ─── Star Wiggle (during spin) ────────────────────────────── */
+@keyframes star-wiggle {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  20%       { transform: rotate(-8deg) scale(1.05); }
+  40%       { transform: rotate(8deg) scale(1.05); }
+  60%       { transform: rotate(-5deg) scale(1.03); }
+  80%       { transform: rotate(5deg) scale(1.03); }
+}
+.star-wiggle {
+  animation: star-wiggle 0.4s ease-in-out infinite;
+}
+
+/* ─── Pointer Bounce (when wheel stops) ───────────────────── */
+@keyframes pointer-bounce {
+  0%   { transform: translateY(0) rotate(-90deg); }
+  30%  { transform: translateY(6px) rotate(-90deg); }
+  50%  { transform: translateY(-3px) rotate(-90deg); }
+  70%  { transform: translateY(2px) rotate(-90deg); }
+  100% { transform: translateY(0) rotate(-90deg); }
+}
+.pointer-bounce {
+  animation: pointer-bounce 0.5s var(--ease-joy-bounce) forwards;
+}
+
+/* ─── SVG Pointer Tip Bounce (inward nudge on stop) ───────── */
+@keyframes pointer-tip-bounce {
+  0%   { transform: translateY(0) scale(1); }
+  35%  { transform: translateY(-6px) scale(1.05); }
+  60%  { transform: translateY(3px) scale(0.97); }
+  80%  { transform: translateY(-2px) scale(1.01); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+/* ─── Confetti particle ───────────────────────────────────── */
+@keyframes confetti-fall {
+  0%   { opacity: 1; transform: translateY(0) rotate(0deg) scale(1); }
+  100% { opacity: 0; transform: translateY(300px) rotate(720deg) scale(0.3); }
+}
+
+/* ─── Chip active ─────────────────────────────────────────── */
+.chip-active {
+  transform: scale(1.1) translateY(-4px);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.4), 0 0 0 3px #4ade80;
+}
+
+/* ─── Tutorial Finger Click Pulse ──────────────────────────── */
+@keyframes tutorial-finger-click {
+  0%   { transform: translate(0px, 0px) scale(1); }
+  50%  { transform: translate(-4px, -4px) scale(0.85); }
+  100% { transform: translate(0px, 0px) scale(1); }
+}
+.tutorial-pointer-pulse {
+  animation: tutorial-finger-click 1s var(--ease-joy-pop) infinite;
+}

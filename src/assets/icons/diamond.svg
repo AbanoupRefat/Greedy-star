@@ -1,0 +1,31 @@
+<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Outer glow shadow -->
+  <ellipse cx="32" cy="36" rx="18" ry="6" fill="rgba(56,189,248,0.25)"/>
+  <!-- Main diamond body -->
+  <polygon points="32,4 56,26 32,60 8,26" fill="url(#diamondGrad)"/>
+  <!-- Top facet highlight -->
+  <polygon points="32,4 56,26 32,26" fill="url(#topFacet)"/>
+  <!-- Left dark facet -->
+  <polygon points="8,26 32,26 32,60" fill="url(#leftFacet)"/>
+  <!-- Centre sparkle line -->
+  <line x1="20" y1="26" x2="44" y2="26" stroke="rgba(255,255,255,0.6)" stroke-width="1.5"/>
+  <!-- Inner shine flare -->
+  <polygon points="32,10 42,22 32,22" fill="rgba(255,255,255,0.45)"/>
+  <!-- Top-left shine dot -->
+  <circle cx="22" cy="18" r="3" fill="rgba(255,255,255,0.55)"/>
+  <defs>
+    <linearGradient id="diamondGrad" x1="8" y1="4" x2="56" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7DD3FC"/>
+      <stop offset="40%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+    <linearGradient id="topFacet" x1="32" y1="4" x2="32" y2="26" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#BAE6FD"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+    <linearGradient id="leftFacet" x1="8" y1="26" x2="32" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0369A1"/>
+      <stop offset="100%" stop-color="#075985"/>
+    </linearGradient>
+  </defs>
+</svg>
