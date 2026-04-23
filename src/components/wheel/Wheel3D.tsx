@@ -537,13 +537,12 @@ export function Wheel3D({
       { x: 3.0, label: 'pizza' as const },
     ]
     propPositions.forEach(({ x, label }) => {
-      // Checkered platform
+      // Invisible click target for the category
       const platform = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.5, 0.55, 0.2, 20),
-        new THREE.MeshBasicMaterial({ color: 0x000000 })
+        new THREE.CircleGeometry(1.5, 32),
+        new THREE.MeshBasicMaterial({ transparent: true, opacity: 0 })
       )
       platform.position.set(x, -2.2, 0)
-      platform.rotation.x = Math.PI / 2
       platform.userData = { category: label }
       scene.add(platform)
       categoryMeshesRef.current.push(platform)

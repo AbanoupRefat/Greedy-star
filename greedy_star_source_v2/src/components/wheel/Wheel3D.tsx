@@ -5,18 +5,18 @@ import { FOOD_ITEMS } from '@/types/game'
 import type { SpinResult, SpinState } from '@/types/game'
 
 // ── SVG icon URLs ─────────────────────────────────────────────────────────
-import carrotUrl   from '@/assets/icons/carrot.svg'
-import fishUrl     from '@/assets/icons/fish.svg'
+import carrotUrl from '@/assets/icons/carrot.svg'
+import fishUrl from '@/assets/icons/fish.svg'
 import broccoliUrl from '@/assets/icons/broccoli.svg'
-import meatUrl     from '@/assets/icons/meat.svg'
-import cornUrl     from '@/assets/icons/corn.svg'
-import chickenUrl  from '@/assets/icons/chicken-leg.svg'
-import tomatoUrl   from '@/assets/icons/tomato.svg'
-import eggUrl      from '@/assets/icons/fried-egg-.svg'
+import meatUrl from '@/assets/icons/meat.svg'
+import cornUrl from '@/assets/icons/corn.svg'
+import chickenUrl from '@/assets/icons/chicken-leg.svg'
+import tomatoUrl from '@/assets/icons/tomato.svg'
+import eggUrl from '@/assets/icons/fried-egg-.svg'
 
 const ICON_URLS: string[] = [
   carrotUrl, fishUrl, broccoliUrl, meatUrl,
-  cornUrl,   chickenUrl, tomatoUrl, eggUrl,
+  cornUrl, chickenUrl, tomatoUrl, eggUrl,
 ]
 
 // Slot i=1 (fish) is marked HOT by default
@@ -31,7 +31,7 @@ function easeOutCubic(t: number): number {
 function loadImg(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image()
-    img.onload  = () => resolve(img)
+    img.onload = () => resolve(img)
     img.onerror = reject
     img.src = src
   })
@@ -52,9 +52,9 @@ function makeSlotCanvas(
   dimmed: boolean,
 ): HTMLCanvasElement {
   const SIZE = 256
-  const cv   = document.createElement('canvas')
+  const cv = document.createElement('canvas')
   cv.width = SIZE; cv.height = SIZE
-  const ctx  = cv.getContext('2d')!
+  const ctx = cv.getContext('2d')!
   const cx = 128, cy = 128
 
   // 1. The Base Shape & Split Background
@@ -73,7 +73,7 @@ function makeSlotCanvas(
   // Bottom Section (Yellow Banner)
   ctx.fillStyle = '#FFE67C'
   ctx.fillRect(0, 175, SIZE, 81)
-  
+
   ctx.restore()
 
   // 2. The Multi-Layered Border
@@ -100,7 +100,7 @@ function makeSlotCanvas(
 
   // 3. The Glass Specular Highlights (Top-Left)
   ctx.save()
-  
+
   // Highlight 1 (Larger)
   ctx.beginPath()
   ctx.ellipse(65, 55, 30, 10, -Math.PI / 6, 0, Math.PI * 2)
@@ -108,14 +108,14 @@ function makeSlotCanvas(
   ctx.shadowColor = 'white'
   ctx.shadowBlur = 4
   ctx.fill()
-  
+
   // Highlight 2 (Smaller)
   ctx.beginPath()
   ctx.ellipse(45, 80, 8, 4, -Math.PI / 4, 0, Math.PI * 2)
   ctx.fillStyle = 'rgba(255, 255, 255, 0.7)'
   // shadow state is inherited
   ctx.fill()
-  
+
   ctx.restore() // Resets shadows
 
   // Helper for simple text shadow if needed elsewhere
@@ -168,7 +168,7 @@ function makeSlotCanvas(
   // Draw the text (adjust slightly if diamonds are present, or stick to provided Y values)
   const hasDiamonds = betOnSlot > 0
   const textY = hasDiamonds ? 195 : 210 // Adjust up if diamonds present so they don't overlap
-  
+
   ctx.font = 'bold 24px Cairo, sans-serif'
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
@@ -179,14 +179,14 @@ function makeSlotCanvas(
   // Diamonds
   const tier = betOnSlot === 0 ? 0
     : betOnSlot <= 10 ? 1
-    : betOnSlot <= 100 ? 2
-    : betOnSlot <= 500 ? 3
-    : betOnSlot <= 1000 ? 4 : 5
+      : betOnSlot <= 100 ? 2
+        : betOnSlot <= 500 ? 3
+          : betOnSlot <= 1000 ? 4 : 5
   if (tier > 0) {
     const pipSize = 10
-    const pipGap  = 14
-    const totalW  = tier * pipGap - (pipGap - pipSize)
-    const startX  = cx - totalW / 2
+    const pipGap = 14
+    const totalW = tier * pipGap - (pipGap - pipSize)
+    const startX = cx - totalW / 2
     for (let p = 0; p < tier; p++) {
       const px = startX + p * pipGap + pipSize / 2
       ctx.save()
@@ -221,7 +221,7 @@ function makeSlotCanvas(
     ctx.strokeStyle = '#FCA5A5'
     ctx.lineWidth = 1.5
     ctx.stroke()
-    
+
     ctx.font = 'bold 11px Cairo, sans-serif'
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
@@ -247,15 +247,15 @@ function makeSlotCanvas(
 
 // ── Props ─────────────────────────────────────────────────────────────────
 interface Wheel3DProps {
-  selectedBet:  number
-  slotBets:     Record<number, number>
-  hotSlots:     Set<number>
+  selectedBet: number
+  slotBets: Record<number, number>
+  hotSlots: Set<number>
   onSpinComplete: (result: SpinResult) => void
-  onSlotClick:  (slotIndex: number) => void
-  spinState:    SpinState
-  winnerSlot:   number | null
-  secondsLeft:  number
-  disabled:     boolean
+  onSlotClick: (slotIndex: number) => void
+  spinState: SpinState
+  winnerSlot: number | null
+  secondsLeft: number
+  disabled: boolean
 }
 
 // ─────────────────────────────────────────────────────────────────────────
@@ -284,29 +284,29 @@ export function Wheel3D({
     return () => window.removeEventListener('resize', handleResize)
   }, [])
 
-  const canvasRef        = useRef<HTMLCanvasElement>(null)
-  const rendererRef      = useRef<THREE.WebGLRenderer | null>(null)
-  const sceneRef         = useRef<THREE.Scene | null>(null)
-  const cameraRef        = useRef<THREE.PerspectiveCamera | null>(null)
-  const wheelGroupRef    = useRef<THREE.Group | null>(null)
-  const slotMeshesRef    = useRef<THREE.Mesh[]>([])
-  const winGlowRef       = useRef<THREE.Mesh | null>(null)
-  const rafRef           = useRef<number>(0)
-  const iconsRef         = useRef<(HTMLImageElement | null)[]>(Array(8).fill(null))
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const rendererRef = useRef<THREE.WebGLRenderer | null>(null)
+  const sceneRef = useRef<THREE.Scene | null>(null)
+  const cameraRef = useRef<THREE.PerspectiveCamera | null>(null)
+  const wheelGroupRef = useRef<THREE.Group | null>(null)
+  const slotMeshesRef = useRef<THREE.Mesh[]>([])
+  const winGlowRef = useRef<THREE.Mesh | null>(null)
+  const rafRef = useRef<number>(0)
+  const iconsRef = useRef<(HTMLImageElement | null)[]>(Array(8).fill(null))
 
   // Shadow-roulette state
-  const isSpinningRef      = useRef(false)
-  const spinStartTimeRef   = useRef(0)
-  const SPIN_DURATION      = 4500
-  const spinTargetSlotRef  = useRef(0)
-  const currentShadowSlot  = useRef(-1)   // which slot is currently UN-dimmed
+  const isSpinningRef = useRef(false)
+  const spinStartTimeRef = useRef(0)
+  const SPIN_DURATION = 4500
+  const spinTargetSlotRef = useRef(0)
+  const currentShadowSlot = useRef(-1)   // which slot is currently UN-dimmed
   const lastSlotSwitchTime = useRef(0)
-  const onSpinCompleteRef  = useRef(onSpinComplete)
-  const internalSpinState  = useRef<SpinState>('idle')
+  const onSpinCompleteRef = useRef(onSpinComplete)
+  const internalSpinState = useRef<SpinState>('idle')
 
   // Slot bet / hot refs for texture updates
-  const slotBetsRef  = useRef(slotBets)
-  const hotSlotsRef  = useRef(hotSlots)
+  const slotBetsRef = useRef(slotBets)
+  const hotSlotsRef = useRef(hotSlots)
 
   // React state for StarCenter re-renders
   const [currentSpinState, setCurrentSpinState] = useState<SpinState>('idle')
@@ -320,7 +320,7 @@ export function Wheel3D({
   const refreshSlotTextures = useCallback((dimmedSlot = -1) => {
     slotMeshesRef.current.forEach((mesh, i) => {
       const mat = mesh.material as THREE.MeshBasicMaterial
-      const cv  = makeSlotCanvas(
+      const cv = makeSlotCanvas(
         FOOD_ITEMS[i],
         iconsRef.current[i],
         slotBetsRef.current[i] ?? 0,
@@ -328,7 +328,7 @@ export function Wheel3D({
         dimmedSlot >= 0 && i !== dimmedSlot,
       )
       if (mat.map) {
-        mat.map.image       = cv
+        mat.map.image = cv
         mat.map.needsUpdate = true
       }
     })
@@ -362,7 +362,7 @@ export function Wheel3D({
     if (spinState === 'idle') {
       const wGroup = wheelGroupRef.current
       if (winGlowRef.current && wGroup) { wGroup.remove(winGlowRef.current); winGlowRef.current = null }
-      isSpinningRef.current     = false
+      isSpinningRef.current = false
       internalSpinState.current = 'idle'
       currentShadowSlot.current = -1
       setCurrentSpinState('idle')
@@ -371,21 +371,21 @@ export function Wheel3D({
   }, [spinState, refreshSlotTextures])
 
   // ── Slot raycasting (click) ────────────────────────────────────────────
-  const raycaster  = useRef(new THREE.Raycaster())
-  const mouse      = useRef(new THREE.Vector2())
+  const raycaster = useRef(new THREE.Raycaster())
+  const mouse = useRef(new THREE.Vector2())
   const onSlotClickRef = useRef(onSlotClick)
   useEffect(() => { onSlotClickRef.current = onSlotClick }, [onSlotClick])
 
   // ── Spin trigger ──────────────────────────────────────────────────────
   const spinToSlot = useCallback((slotIndex: number) => {
     if (isSpinningRef.current) return
-    isSpinningRef.current     = true
+    isSpinningRef.current = true
     internalSpinState.current = 'spinning'
     setCurrentSpinState('spinning')
-    spinTargetSlotRef.current    = slotIndex
-    spinStartTimeRef.current     = performance.now()
-    lastSlotSwitchTime.current   = performance.now()
-    currentShadowSlot.current    = 0   // start from slot 0
+    spinTargetSlotRef.current = slotIndex
+    spinStartTimeRef.current = performance.now()
+    lastSlotSwitchTime.current = performance.now()
+    currentShadowSlot.current = 0   // start from slot 0
   }, [])
 
   // ── Three.js scene (mount once) ───────────────────────────────────────
@@ -402,10 +402,10 @@ export function Wheel3D({
     renderer.shadowMap.enabled = false
     rendererRef.current = renderer
 
-    const scene  = new THREE.Scene()
+    const scene = new THREE.Scene()
     const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100)
     camera.position.set(0, 0, 7.2) // FIX: Pull back to stop clipping outer rim
-    sceneRef.current  = scene
+    sceneRef.current = scene
     cameraRef.current = camera
 
     scene.add(new THREE.AmbientLight(0xffffff, 1.0))
@@ -428,9 +428,9 @@ export function Wheel3D({
 
     // 8 wooden spokes
     for (let i = 0; i < 8; i++) {
-      const angle   = (i / 8) * Math.PI * 2
-      const spokeL  = 1.75
-      const midR    = 0.45 + spokeL / 2 - 0.87
+      const angle = (i / 8) * Math.PI * 2
+      const spokeL = 1.75
+      const midR = 0.45 + spokeL / 2 - 0.87
 
       // Border (behind)
       const border = new THREE.Mesh(
@@ -465,13 +465,13 @@ export function Wheel3D({
     slotMeshesRef.current = []
 
     for (let i = 0; i < 8; i++) {
-      const a   = (i / 8) * Math.PI * 2 - Math.PI / 2
-      const x   = Math.cos(a) * SLOT_R
-      const y   = Math.sin(a) * SLOT_R
-      const cv  = makeSlotCanvas(FOOD_ITEMS[i], null, 0, DEFAULT_HOT_SLOTS.has(i), false)
+      const a = (i / 8) * Math.PI * 2 - Math.PI / 2
+      const x = Math.cos(a) * SLOT_R
+      const y = Math.sin(a) * SLOT_R
+      const cv = makeSlotCanvas(FOOD_ITEMS[i], null, 0, DEFAULT_HOT_SLOTS.has(i), false)
       const tex = new THREE.CanvasTexture(cv)
-      tex.colorSpace  = THREE.SRGBColorSpace  // FIX: match renderer output so colors stay vibrant
-      tex.anisotropy  = renderer.capabilities.getMaxAnisotropy()
+      tex.colorSpace = THREE.SRGBColorSpace  // FIX: match renderer output so colors stay vibrant
+      tex.anisotropy = renderer.capabilities.getMaxAnisotropy()
       const mesh = new THREE.Mesh(
         new THREE.CircleGeometry(0.56, 48),
         new THREE.MeshBasicMaterial({ map: tex }),
@@ -490,13 +490,12 @@ export function Wheel3D({
     // ── Side props: Salad (left) and Pizza (right) ────────────────────
     const propPositions = [
       { x: -3.0, label: 'salad' },
-      { x:  3.0, label: 'pizza' },
+      { x: 3.0, label: 'pizza' },
     ]
     propPositions.forEach(({ x }) => {
       // Checkered platform
       const platform = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.5, 0.55, 0.2, 20),
-        new THREE.MeshBasicMaterial({ color: 0x000000 }),
+
       )
       platform.position.set(x, -2.2, 0)
       platform.rotation.x = Math.PI / 2
@@ -507,8 +506,8 @@ export function Wheel3D({
     function handleCanvasClick(e: MouseEvent) {
       if (internalSpinState.current !== 'idle') return
       const rect = canvas.getBoundingClientRect()
-      mouse.current.x =  ((e.clientX - rect.left) / rect.width)  * 2 - 1
-      mouse.current.y = -((e.clientY - rect.top)  / rect.height) * 2 + 1
+      mouse.current.x = ((e.clientX - rect.left) / rect.width) * 2 - 1
+      mouse.current.y = -((e.clientY - rect.top) / rect.height) * 2 + 1
       raycaster.current.setFromCamera(mouse.current, camera)
       const hits = raycaster.current.intersectObjects(slotMeshesRef.current)
       if (hits.length > 0) {
@@ -525,9 +524,9 @@ export function Wheel3D({
       rafRef.current = requestAnimationFrame(animate)
 
       if (isSpinningRef.current) {
-        const elapsed  = now - spinStartTimeRef.current
-        const tGlobal  = Math.min(elapsed / SPIN_DURATION, 1)
-        const eased    = easeOutCubic(tGlobal)
+        const elapsed = now - spinStartTimeRef.current
+        const tGlobal = Math.min(elapsed / SPIN_DURATION, 1)
+        const eased = easeOutCubic(tGlobal)
 
         // How fast should shadow switch slots?
         // At t=0: interval ≈ 50ms (lightning fast)
@@ -544,7 +543,7 @@ export function Wheel3D({
         }
 
         if (tGlobal >= 1) {
-          isSpinningRef.current     = false
+          isSpinningRef.current = false
           internalSpinState.current = 'result'
           setCurrentSpinState('result')
           // Final: un-dim only the winner
@@ -555,9 +554,9 @@ export function Wheel3D({
           const food = FOOD_ITEMS[slot]
           const totalBet = slotBetsRef.current[slot] ?? 0
           onSpinCompleteRef.current({
-            slotIndex:   slot,
-            multiplier:  food.multiplier,
-            foodItem:    food,
+            slotIndex: slot,
+            multiplier: food.multiplier,
+            foodItem: food,
             diamondsWon: food.multiplier * (totalBet || 1),
           })
         }
@@ -572,7 +571,7 @@ export function Wheel3D({
           new THREE.Color(0xa3e635),
           (Math.sin(winPulse) + 1) / 2,
         )
-        ;(winGlowRef.current.material as THREE.MeshBasicMaterial).color = c
+          ; (winGlowRef.current.material as THREE.MeshBasicMaterial).color = c
       }
 
       renderer.render(scene, camera)
@@ -585,7 +584,7 @@ export function Wheel3D({
       cancelAnimationFrame(rafRef.current)
       renderer.dispose()
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   // ── StarCenter click → start spin ─────────────────────────────────────
@@ -599,8 +598,8 @@ export function Wheel3D({
     <div
       className="relative flex justify-center items-center w-full max-w-[440px] aspect-square mx-auto"
       style={{
-        width: wheelSize, 
-        height: wheelSize 
+        width: wheelSize,
+        height: wheelSize
       }}
     >
       <canvas
