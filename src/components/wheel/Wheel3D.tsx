@@ -262,7 +262,6 @@ interface Wheel3DProps {
   hotSlots: Set<number>
   onSpinComplete: (result: SpinResult) => void
   onSlotClick: (slotIndex: number) => void
-  onCategoryClick?: (category: 'pizza' | 'salad') => void
   spinState: SpinState
   winnerSlot: number | null
   tutorialSlot?: number | null
@@ -276,7 +275,6 @@ export function Wheel3D({
   hotSlots,
   onSpinComplete,
   onSlotClick,
-  onCategoryClick,
   spinState,
   winnerSlot,
   tutorialSlot = null,
@@ -304,7 +302,6 @@ export function Wheel3D({
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null)
   const wheelGroupRef = useRef<THREE.Group | null>(null)
   const slotMeshesRef = useRef<THREE.Mesh[]>([])
-  const categoryMeshesRef = useRef<THREE.Mesh[]>([])
   const winGlowRef = useRef<THREE.Mesh | null>(null)
   const tutorialGlowRef = useRef<THREE.Mesh | null>(null)
   const rafRef = useRef<number>(0)
@@ -317,8 +314,6 @@ export function Wheel3D({
   const spinTargetSlotRef = useRef(0)
   const currentShadowSlot = useRef(-1)   // which slot is currently UN-dimmed
   const onSpinCompleteRef = useRef(onSpinComplete)
-  const onSlotClickRef = useRef(onSlotClick)
-  const onCategoryClickRef = useRef(onCategoryClick)
   const internalSpinState = useRef<SpinState>('idle')
   const spinStartSlotRef = useRef(0)
   const totalDistanceRef = useRef(0)
@@ -349,9 +344,9 @@ export function Wheel3D({
   const [currentSpinState, setCurrentSpinState] = useState<SpinState>('idle')
 
   // Keep refs in sync
+  const onSlotClickRef = useRef(onSlotClick)
   useEffect(() => { onSpinCompleteRef.current = onSpinComplete }, [onSpinComplete])
   useEffect(() => { onSlotClickRef.current = onSlotClick }, [onSlotClick])
-  useEffect(() => { onCategoryClickRef.current = onCategoryClick }, [onCategoryClick])
   useEffect(() => { slotBetsRef.current = slotBets }, [slotBets])
   useEffect(() => { hotSlotsRef.current = hotSlots }, [hotSlots])
 
@@ -531,22 +526,7 @@ export function Wheel3D({
       loadImg(url).then(img => { iconsRef.current[i] = img })
     )).then(() => refreshSlotTextures())
 
-    // ── Side props: Salad (left) and Pizza (right) ────────────────────
-    const propPositions = [
-      { x: -3.0, label: 'salad' as const },
-      { x: 3.0, label: 'pizza' as const },
-    ]
-    propPositions.forEach(({ x, label }) => {
-      // Invisible click target for the category
-      const platform = new THREE.Mesh(
-        new THREE.CircleGeometry(1.5, 32),
-        new THREE.MeshBasicMaterial({ transparent: true, opacity: 0 })
-      )
-      platform.position.set(x, -2.2, 0)
-      platform.userData = { category: label }
-      scene.add(platform)
-      categoryMeshesRef.current.push(platform)
-    })
+    // Remove propPositions logic since we click via App.tsx UI
 
     // ── Canvas click → raycast → slot click ──────────────────────────
     function handleCanvasClick(e: MouseEvent) {
@@ -559,12 +539,6 @@ export function Wheel3D({
       if (hits.length > 0) {
         const idx = hits[0].object.userData.slotIndex as number
         onSlotClickRef.current(idx)
-      } else {
-        const catHits = raycaster.current.intersectObjects(categoryMeshesRef.current)
-        if (catHits.length > 0) {
-          const category = catHits[0].object.userData.category as 'pizza' | 'salad'
-          onCategoryClickRef.current?.(category)
-        }
       }
     }
     canvas.addEventListener('click', handleCanvasClick)

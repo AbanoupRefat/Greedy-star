@@ -17,6 +17,8 @@ function formatBetLabel(amount: number): string {
 }
 
 export function RecordsModal({ open, onClose, history }: RecordsModalProps) {
+  const personalHistory = history.filter(record => record.totalBet > 0)
+
   return (
     <AnimatePresence>
       {open && (
@@ -69,12 +71,12 @@ export function RecordsModal({ open, onClose, history }: RecordsModalProps) {
 
               {/* Content List */}
               <div className="flex-1 overflow-y-auto custom-scrollbar" dir="rtl">
-                {history.length === 0 ? (
+                {personalHistory.length === 0 ? (
                   <div className="h-full flex flex-col items-center justify-center text-teal-200 font-bold text-lg" style={{ fontFamily: 'var(--font-arabic)' }}>
                     لا توجد سجلات بعد
                   </div>
                 ) : (
-                  history.map((record, idx) => {
+                  personalHistory.map((record, idx) => {
                     const WinningIcon = foodIcons[record.winningItem.iconKey]
                     const dateParts = record.timestamp.split('\n')
 

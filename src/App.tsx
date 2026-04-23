@@ -254,7 +254,7 @@ export default function App() {
         roundNumber: s.hud.roundsToday + 1,
       }
 
-      const newHistory = totalBet > 0 ? [newRecord, ...s.history].slice(0, 50) : s.history
+      const newHistory = [newRecord, ...s.history].slice(0, 50)
 
       return {
         ...s,
@@ -316,7 +316,6 @@ export default function App() {
           hotSlots={state.hotSlots}
           onSpinComplete={handleSpinComplete}
           onSlotClick={handleSlotClick}
-          onCategoryClick={handleCategoryClick}
           spinState={state.spinState}
           winnerSlot={state.spinResult?.slotIndex ?? null}
           tutorialSlot={tutorialSlot}
@@ -331,9 +330,12 @@ export default function App() {
         dir="ltr"
       >
         {/* Left Pedestal: Salad */}
-        <div className="flex flex-col items-center shrink-0">
-          <div className="text-[36px] drop-shadow-lg leading-none hover:scale-110 transition-transform">🥗</div>
-          <div className="bg-[#fffbeb] border-[2px] border-amber-800 rounded-sm px-2 py-0.5 shadow-md min-w-[52px] text-center">
+        <div 
+          className="flex flex-col items-center shrink-0 cursor-pointer group"
+          onClick={() => handleCategoryClick('salad')}
+        >
+          <div className="text-[36px] drop-shadow-lg leading-none group-hover:scale-110 transition-transform active:scale-95">🥗</div>
+          <div className="bg-[#fffbeb] border-[2px] border-amber-800 rounded-sm px-2 py-0.5 shadow-md min-w-[52px] text-center group-hover:bg-green-100 transition-colors">
             <span className="text-[#92400e] font-black text-[11px] tracking-wider" style={{ fontFamily: 'var(--font-display)' }}>Salad</span>
           </div>
         </div>
@@ -352,9 +354,12 @@ export default function App() {
         </div>
 
         {/* Right Pedestal: Pizza */}
-        <div className="flex flex-col items-center shrink-0">
-          <div className="text-[36px] drop-shadow-lg leading-none hover:scale-110 transition-transform">🍕</div>
-          <div className="bg-[#fffbeb] border-[2px] border-amber-800 rounded-sm px-2 py-0.5 shadow-md min-w-[52px] text-center">
+        <div 
+          className="flex flex-col items-center shrink-0 cursor-pointer group"
+          onClick={() => handleCategoryClick('pizza')}
+        >
+          <div className="text-[36px] drop-shadow-lg leading-none group-hover:scale-110 transition-transform active:scale-95">🍕</div>
+          <div className="bg-[#fffbeb] border-[2px] border-amber-800 rounded-sm px-2 py-0.5 shadow-md min-w-[52px] text-center group-hover:bg-amber-100 transition-colors">
             <span className="text-[#92400e] font-black text-[11px] tracking-wider" style={{ fontFamily: 'var(--font-display)' }}>Pizza</span>
           </div>
         </div>
