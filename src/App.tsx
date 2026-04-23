@@ -195,7 +195,6 @@ export default function App() {
     })
   }, [])
 
-  // ── Slot click = place current bet chip on that slot ──────────────────
   const handleSlotClick = useCallback((slotIndex: number) => {
     setState(s => {
       if (s.spinState !== 'idle') return s
@@ -216,6 +215,30 @@ export default function App() {
     })
   }, [])
 
+  // ── Category click = place current bet chip on all category slots ─────
+  const handleCategoryClick = useCallback((category: 'pizza' | 'salad') => {
+    setState(s => {
+      if (s.spinState !== 'idle') return s
+      const cost = s.selectedBet * 4 // betting on 4 slots
+      if (s.hud.diamondsRemaining < cost) {
+        setShowLowBalance(true)
+        if (lowBalanceTimerRef.current) clearTimeout(lowBalanceTimerRef.current)
+        lowBalanceTimerRef.current = setTimeout(() => setShowLowBalance(false), 2500)
+        return s
+      }
+      const newSlotBets = { ...s.slotBets }
+      const slotsToUpdate = category === 'pizza' ? [1, 3, 5, 7] : [0, 2, 4, 6]
+      slotsToUpdate.forEach(idx => {
+        newSlotBets[idx] = (newSlotBets[idx] ?? 0) + s.selectedBet
+      })
+      return {
+        ...s,
+        slotBets: newSlotBets,
+        hud: { ...s.hud, diamondsRemaining: s.hud.diamondsRemaining - cost },
+      }
+    })
+  }, [])
+
   // ── Spin complete ─────────────────────────────────────────────────────
   const handleSpinComplete = useCallback((result: SpinResult) => {
     setState(s => {
@@ -231,13 +254,15 @@ export default function App() {
         roundNumber: s.hud.roundsToday + 1,
       }
 
+      const newHistory = totalBet > 0 ? [newRecord, ...s.history].slice(0, 50) : s.history
+
       return {
         ...s,
         spinState:        'result',
         spinResult:       result,
-        isWinCelebrating: totalBet > 0, // ONLY popup if player placed a bet
+        isWinCelebrating: result.diamondsWon > 0, // ONLY popup if player actually won
         lastBetTotal:     totalBet,
-        history:          [newRecord, ...s.history].slice(0, 50),
+        history:          newHistory,
         slotBets:         {},   // clear all bets after spin
         hud: {
           ...s.hud,
@@ -291,6 +316,7 @@ export default function App() {
           hotSlots={state.hotSlots}
           onSpinComplete={handleSpinComplete}
           onSlotClick={handleSlotClick}
+          onCategoryClick={handleCategoryClick}
           spinState={state.spinState}
           winnerSlot={state.spinResult?.slotIndex ?? null}
           tutorialSlot={tutorialSlot}

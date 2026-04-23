@@ -262,6 +262,7 @@ interface Wheel3DProps {
   hotSlots: Set<number>
   onSpinComplete: (result: SpinResult) => void
   onSlotClick: (slotIndex: number) => void
+  onCategoryClick?: (category: 'pizza' | 'salad') => void
   spinState: SpinState
   winnerSlot: number | null
   tutorialSlot?: number | null
@@ -275,6 +276,7 @@ export function Wheel3D({
   hotSlots,
   onSpinComplete,
   onSlotClick,
+  onCategoryClick,
   spinState,
   winnerSlot,
   tutorialSlot = null,
@@ -302,6 +304,7 @@ export function Wheel3D({
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null)
   const wheelGroupRef = useRef<THREE.Group | null>(null)
   const slotMeshesRef = useRef<THREE.Mesh[]>([])
+  const categoryMeshesRef = useRef<THREE.Mesh[]>([])
   const winGlowRef = useRef<THREE.Mesh | null>(null)
   const tutorialGlowRef = useRef<THREE.Mesh | null>(null)
   const rafRef = useRef<number>(0)
@@ -314,6 +317,8 @@ export function Wheel3D({
   const spinTargetSlotRef = useRef(0)
   const currentShadowSlot = useRef(-1)   // which slot is currently UN-dimmed
   const onSpinCompleteRef = useRef(onSpinComplete)
+  const onSlotClickRef = useRef(onSlotClick)
+  const onCategoryClickRef = useRef(onCategoryClick)
   const internalSpinState = useRef<SpinState>('idle')
   const spinStartSlotRef = useRef(0)
   const totalDistanceRef = useRef(0)
@@ -345,6 +350,8 @@ export function Wheel3D({
 
   // Keep refs in sync
   useEffect(() => { onSpinCompleteRef.current = onSpinComplete }, [onSpinComplete])
+  useEffect(() => { onSlotClickRef.current = onSlotClick }, [onSlotClick])
+  useEffect(() => { onCategoryClickRef.current = onCategoryClick }, [onCategoryClick])
   useEffect(() => { slotBetsRef.current = slotBets }, [slotBets])
   useEffect(() => { hotSlotsRef.current = hotSlots }, [hotSlots])
 
@@ -424,8 +431,6 @@ export function Wheel3D({
   // ── Slot raycasting (click) ────────────────────────────────────────────
   const raycaster = useRef(new THREE.Raycaster())
   const mouse = useRef(new THREE.Vector2())
-  const onSlotClickRef = useRef(onSlotClick)
-  useEffect(() => { onSlotClickRef.current = onSlotClick }, [onSlotClick])
 
 
   // ── Auto spin sync from App (Real-time trigger) ─────────────────────────
@@ -528,16 +533,20 @@ export function Wheel3D({
 
     // ── Side props: Salad (left) and Pizza (right) ────────────────────
     const propPositions = [
-      { x: -3.0, label: 'salad' },
-      { x: 3.0, label: 'pizza' },
+      { x: -3.0, label: 'salad' as const },
+      { x: 3.0, label: 'pizza' as const },
     ]
-    propPositions.forEach(({ x }) => {
+    propPositions.forEach(({ x, label }) => {
       // Checkered platform
       const platform = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.5, 0.55, 0.2, 20),
+        new THREE.MeshBasicMaterial({ color: 0x000000 })
       )
       platform.position.set(x, -2.2, 0)
       platform.rotation.x = Math.PI / 2
+      platform.userData = { category: label }
       scene.add(platform)
+      categoryMeshesRef.current.push(platform)
     })
 
     // ── Canvas click → raycast → slot click ──────────────────────────
@@ -551,6 +560,12 @@ export function Wheel3D({
       if (hits.length > 0) {
         const idx = hits[0].object.userData.slotIndex as number
         onSlotClickRef.current(idx)
+      } else {
+        const catHits = raycaster.current.intersectObjects(categoryMeshesRef.current)
+        if (catHits.length > 0) {
+          const category = catHits[0].object.userData.category as 'pizza' | 'salad'
+          onCategoryClickRef.current?.(category)
+        }
       }
     }
     canvas.addEventListener('click', handleCanvasClick)
@@ -600,7 +615,7 @@ export function Wheel3D({
             slotIndex: slot,
             multiplier: food.multiplier,
             foodItem: food,
-            diamondsWon: food.multiplier * (totalBet || 1),
+            diamondsWon: totalBet > 0 ? food.multiplier * totalBet : 0,
           })
         }
       }
