@@ -220,13 +220,24 @@ export default function App() {
   const handleSpinComplete = useCallback((result: SpinResult) => {
     setState(s => {
       const totalBet = Object.values(s.slotBets).reduce((a, b) => a + b, 0)
+      
+      const now = new Date()
+      const newRecord = {
+        winningItem: result.foodItem,
+        diamondsWon: result.diamondsWon,
+        slotBets: { ...s.slotBets },
+        totalBet: totalBet,
+        timestamp: `${now.getDate()}-${now.getMonth() + 1}-${now.getFullYear()}\n${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}`,
+        roundNumber: s.hud.roundsToday + 1,
+      }
+
       return {
         ...s,
         spinState:        'result',
         spinResult:       result,
         isWinCelebrating: totalBet > 0, // ONLY popup if player placed a bet
         lastBetTotal:     totalBet,
-        history:          [result.foodItem, ...s.history].slice(0, 6),
+        history:          [newRecord, ...s.history].slice(0, 50),
         slotBets:         {},   // clear all bets after spin
         hud: {
           ...s.hud,

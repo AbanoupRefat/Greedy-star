@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
-import type { BetAmount, FoodItem } from '@/types/game'
+import type { BetAmount, GameRecord } from '@/types/game'
 import { BET_AMOUNTS } from '@/types/game'
 import { foodIcons } from '@/assets/icons/FoodIcons'
 import { CoinIcon } from '@/components/ui/CoinIcon'
@@ -13,7 +13,7 @@ interface WoodenPanelProps {
   disabled: boolean
   diamondsRemaining: number
   winsToday: number
-  history: FoodItem[]
+  history: GameRecord[]
 }
 
 function formatBetLabel(amount: number): string {
@@ -33,8 +33,7 @@ export function WoodenPanel({
   const [isLeaderboardOpen, setIsLeaderboardOpen] = useState(false)
   const [isRecordsOpen, setIsRecordsOpen] = useState(false)
 
-  const displayed = [...history.slice(0, 6)]
-  while (displayed.length < 6) displayed.push(null as unknown as FoodItem)
+  const displayed = history.slice(0, 6)
 
   return (
     <>
@@ -226,8 +225,8 @@ export function WoodenPanel({
               }}
             >
               {displayed.map((item, idx) => {
-                const isNewest = idx === 0 && item !== null
-                const Icon = item ? foodIcons[item.iconKey] : null
+                const isNewest = idx === 0
+                const Icon = foodIcons[item.winningItem.iconKey]
 
                 return (
                   <div

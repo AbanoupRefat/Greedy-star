@@ -43,12 +43,21 @@ export interface HUDState {
   roundsToday: number
 }
 
+export interface GameRecord {
+  winningItem: FoodItem
+  diamondsWon: number
+  slotBets: Record<number, number>
+  totalBet: number
+  timestamp: string
+  roundNumber: number
+}
+
 export interface GameState {
   selectedBet: BetAmount
   spinState: SpinState
   spinResult: SpinResult | null
   hud: HUDState
-  history: FoodItem[]
+  history: GameRecord[]
   /** Diamonds bet on each slot index (0-7). 0 = no bet placed. */
   slotBets: Record<number, number>
   /** Slot indices marked as "HOT" */
