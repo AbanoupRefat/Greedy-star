@@ -11,7 +11,7 @@ const INITIAL_STATE: GameState & { lastBetTotal?: number } = {
   spinState:   'idle',
   spinResult:  null,
   hud: {
-    diamondsRemaining: 1000,
+    diamondsRemaining: 1000000,
     winsToday:         0,
     recordWin:         0,
     roundsToday:       0,
